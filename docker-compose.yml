@@ -1,0 +1,24 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - "8000:8000"
+    environment:
+      - SECRET_KEY=${SECRET_KEY:?set SECRET_KEY in .env}
+      - DEMO_USERNAME=${DEMO_USERNAME:-analyst}
+      - DEMO_PASSWORD_HASH=${DEMO_PASSWORD_HASH:?set DEMO_PASSWORD_HASH in .env}
+      - DEFAULT_DATA_PROVIDER=${DEFAULT_DATA_PROVIDER:-yfinance}
+      - CORS_ORIGINS=["http://localhost:5173","http://localhost:3000"]
+    volumes:
+      - ./data:/app/data:ro
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
